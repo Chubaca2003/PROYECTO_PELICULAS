@@ -211,6 +211,32 @@ backend_1/
 └── requirements.txt        # Dependencias
 ```
 
+## Evidencias
+
+El archivo [`Evidencias_Evaluacion_3.pdf`](Evidencias_Evaluacion_3.pdf) reúne las
+doce capturas del CRUD web en funcionamiento. Cada una muestra la URL visible en
+el navegador y, en la misma imagen, el terminal con la solicitud HTTP, la ruta
+procesada y el código de respuesta entregado por Django.
+
+| # | Evidencia | Pantalla | Registro en el servidor |
+|---|---|---|---|
+| 1 | Vista pública de bienvenida | `/` | `GET / 200` |
+| 2 | Navegación entre pantallas | `/personas/` desde el menú | `GET /personas/ 200` |
+| 3 | ListView | `/titulos/` | `GET /titulos/ 200` |
+| 4 | DetailView | `/titulos/1/` | `GET /titulos/1/ 200` |
+| 5 | CreateView — formulario vacío | `/titulos/nuevo/` | `GET /titulos/nuevo/ 200` |
+| 6 | CreateView — formulario con datos | `/titulos/nuevo/` | `GET /titulos/nuevo/ 200` |
+| 7 | CreateView — registro creado | vuelve a `/titulos/` | `POST /titulos/nuevo/ 302` |
+| 8 | UpdateView — formulario cargado | `/titulos/10/editar/` | `GET /titulos/10/editar/ 200` |
+| 9 | UpdateView — registro modificado | vuelve a `/titulos/` | `POST /titulos/10/editar/ 302` |
+| 10 | DeleteView — confirmación previa | `/titulos/10/eliminar/` | `GET /titulos/10/eliminar/ 200` |
+| 11 | DeleteView — registro eliminado | vuelve a `/titulos/` | `POST /titulos/10/eliminar/ 302` |
+| 12 | Registros del servidor | terminal | historial completo de solicitudes |
+
+Las evidencias 5 a 11 siguen a un mismo registro —creado, modificado y
+eliminado dentro del catálogo de títulos—, de modo que la base de datos queda
+en el estado en que estaba.
+
 ## Notas
 
 **Nombres de las variables de entorno.** Las variables de base de datos llevan
