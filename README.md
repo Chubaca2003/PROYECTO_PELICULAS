@@ -43,8 +43,15 @@ interfaces sobre las mismas 17 clases del modelo de datos:
     ```
 
     El archivo `.env` contiene la `SECRET_KEY` y las credenciales de conexión.
-    **No se versiona** (está excluido en `.gitignore`); `settings.py` las lee
-    con `python-decouple`, de modo que no hay credenciales escritas en el código.
+    `settings.py` las lee con `python-decouple`, de modo que no hay credenciales
+    escritas en el código: cambiar de equipo o de base de datos solo requiere
+    editar el `.env`, sin tocar el proyecto.
+
+    **Sobre el versionado.** En un proyecto real este archivo no se sube al
+    repositorio, justamente porque lleva secretos. Aquí se incluye porque la
+    entrega de la evaluación lo pide de forma explícita; por eso la regla
+    `.env` de `.gitignore` está comentada. Las credenciales que trae
+    corresponden a un usuario de MySQL que solo existe en `localhost`.
 
     Para generar una `SECRET_KEY` nueva:
 
