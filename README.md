@@ -1,11 +1,16 @@
 # PROYECTO_PELICULAS — API de Películas y Series
 
-Evaluación N.º 2 — Programación Backend — INACAP 2026
+Evaluaciones N.º 2 y N.º 3 — Programación Backend — INACAP 2026
 Proyecto asignado N.º 29: **API de Películas y Series**
 
-API REST construida con Django REST Framework sobre un portal audiovisual.
-Expone CRUD completo (GET, POST, PUT, PATCH y DELETE) para las 17 clases del
-modelo de datos mediante `ModelViewSet` y un `DefaultRouter`.
+Portal audiovisual construido con Django y Django REST Framework. Ofrece dos
+interfaces sobre las mismas 17 clases del modelo de datos:
+
+- **CRUD web** (Evaluación N.º 3) con vistas basadas en clase nativas de
+  Django —`ListView`, `DetailView`, `CreateView`, `UpdateView` y
+  `DeleteView`— y formularios `ModelForm` centralizados en `forms.py`.
+- **API REST** (Evaluación N.º 2) con CRUD completo (GET, POST, PUT, PATCH y
+  DELETE) mediante `ModelViewSet` y un `DefaultRouter`.
 
 ## Requisitos previos
 
@@ -63,8 +68,17 @@ modelo de datos mediante `ModelViewSet` y un `DefaultRouter`.
     ```
 
     - Portada: <http://127.0.0.1:8000/>
+    - CRUD web: se llega a los 17 listados desde el menú de la portada, por
+      ejemplo <http://127.0.0.1:8000/titulos/>
     - API navegable: <http://127.0.0.1:8000/api/>
     - Administrador: <http://127.0.0.1:8000/admin/> (requiere `createsuperuser`)
+
+6. **Pruebas** (opcional) — recorren las cinco vistas de las 17 entidades y un
+   ciclo completo de alta, modificación y baja:
+
+    ```bash
+    python manage.py test
+    ```
 
 ## Modelo de datos
 
@@ -89,7 +103,60 @@ que cumplió (actor, director, guionista) y el personaje interpretado.
 perfiles de acceso. `Resena` registra puntuaciones y comentarios, y
 `Visualizacion` mantiene el historial de reproducción para auditoría y reportes.
 
-## Endpoints
+## CRUD web (vistas basadas en clase)
+
+Las 17 entidades cuentan con las cinco vistas exigidas, **sin omisiones**, por
+lo que no hay justificaciones técnicas que documentar. Cada una se registra en
+`peliculas_app/urls.py` con el mismo patrón:
+
+| Método | URL | Vista | Nombre de la url |
+|---|---|---|---|
+| `GET` | `/<recurso>/` | `ListView` | `<entidad>_lista` |
+| `GET` | `/<recurso>/nuevo/` | `CreateView` | `<entidad>_crear` |
+| `POST` | `/<recurso>/nuevo/` | `CreateView` | `<entidad>_crear` |
+| `GET` | `/<recurso>/<id>/` | `DetailView` | `<entidad>_detalle` |
+| `GET` / `POST` | `/<recurso>/<id>/editar/` | `UpdateView` | `<entidad>_editar` |
+| `GET` / `POST` | `/<recurso>/<id>/eliminar/` | `DeleteView` | `<entidad>_eliminar` |
+
+Los recursos del CRUD web usan los mismos nombres en plural que la API, pero
+sin el prefijo `/api/`: `paises`, `generos`, `idiomas`, `clasificaciones`,
+`estados`, `productoras`, `plataformas`, `titulos`, `temporadas`, `episodios`,
+`personas`, `roles`, `repartos`, `usuarios`, `criticos`, `resenas` y
+`visualizaciones`.
+
+**Eliminación con confirmación.** El `GET` de `/eliminar/` solo muestra la
+pantalla de confirmación con los datos del registro; la baja se ejecuta
+únicamente con el `POST` del botón «Sí, eliminar». Tras crear, modificar o
+eliminar, la vista redirige al listado de la entidad.
+
+**Navegación.** `templates/base.html` contiene el menú del sistema, agrupado en
+Catálogo, Personas, Usuarios y Sistema, presente en todas las pantallas. La
+portada además reúne los accesos en tarjetas por área. Desde cada listado se
+llega al detalle, a la edición y a la baja; desde el detalle se vuelve al
+listado o se continúa editando.
+
+**Vista pública.** La portada (`/`) es la única pantalla pública obligatoria y
+la entrega la vista basada en función `inicio`.
+
+## Formularios
+
+Todos los formularios viven en `peliculas_app/forms.py` —ninguno se define en
+`views.py`— y cada uno:
+
+- hereda de `ModelForm`;
+- declara explícitamente los campos expuestos en `fields` (nunca `'__all__'`);
+- personaliza cada control con el widget que corresponde al tipo de dato:
+  `TextInput`, `NumberInput`, `EmailInput`, `URLInput`, `PasswordInput`,
+  `DateInput`, `DateTimeInput`, `Select`, `Textarea` y `CheckboxInput`;
+- agrega atributos HTML a esos widgets: `class`, `placeholder`, `rows`, `min`,
+  `max`, `maxlength` y `type` (`date` y `datetime-local` para los selectores de
+  fecha nativos del navegador).
+
+La separación de responsabilidades queda así: `models.py` define los datos,
+`forms.py` cómo se capturan y validan, y `views.py` solo referencia el
+formulario mediante `form_class`.
+
+## Endpoints de la API REST
 
 Todos cuelgan de `/api/` y entregan el CRUD completo:
 
@@ -125,13 +192,19 @@ backend_1/
 │   └── urls.py             # Incluye las urls de peliculas_app
 ├── peliculas_app/          # Aplicación particular
 │   ├── models.py           # 17 clases del modelo de datos
+│   ├── forms.py            # Un ModelForm con widgets por clase
 │   ├── serializer.py       # Un ModelSerializer por clase
-│   ├── views.py            # Un ModelViewSet por clase + portada
-│   ├── urls.py             # Router de DRF
+│   ├── views.py            # Portada + ViewSets de la API + CBV del CRUD web
+│   ├── urls.py             # Router de DRF y rutas de las vistas CBV
 │   ├── admin.py            # Registro de las 17 clases en el admin
+│   ├── tests.py            # Pruebas de humo del CRUD web
 │   ├── migrations/         # Migraciones del modelo
 │   ├── fixtures/           # Datos iniciales
-│   └── templates/          # Portada y página de sistema no disponible
+│   └── templates/
+│       ├── base.html       # Plantilla madre con el menú de navegación
+│       ├── index.html      # Portada pública de bienvenida
+│       ├── no_dispo.html   # Pantalla de sistema no disponible
+│       └── crud/           # lista, detalle, formulario y confirmar_eliminar
 ├── sql/                    # Scripts de base de datos, usuario y permisos
 ├── .env                    # Datos sensibles (NO versionado)
 ├── .env.example            # Plantilla del archivo de ambiente
@@ -147,5 +220,13 @@ ya existen —apuntan al usuario y al equipo—, de modo que sin el prefijo la
 conexión tomaría esos valores en lugar de los de la base de datos.
 
 **Interruptor de disponibilidad.** `SISTEMA_ABIERTO` en `settings.py` permite
-cerrar el sitio: cuando está en `False` la portada responde `no_dispo.html` con
-HTTP 503 en lugar de `index.html`.
+cerrar el sitio: cuando está en `False`, tanto la portada como las vistas del
+CRUD responden `no_dispo.html` con HTTP 503 en lugar de la pantalla pedida. En
+las vistas basadas en clase esto lo aplica `SistemaAbiertoMixin`.
+
+**Plantillas genéricas.** Las cuatro plantillas de `templates/crud/` sirven a
+las 17 entidades: las vistas base de `views.py` arman las columnas y los valores
+a mostrar leyendo los metadatos del modelo (`_meta`), y resuelven los nombres de
+las urls a partir del atributo `ruta` de cada entidad. Así no hay que escribir
+cinco plantillas por clase, y agregar una entidad nueva solo requiere su
+modelo, su `ModelForm`, sus cinco vistas y sus cinco rutas.
