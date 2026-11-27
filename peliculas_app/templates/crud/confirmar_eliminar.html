@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{# DeleteView: confirmación previa. La baja se ejecuta por POST, nunca por #}
+{# el GET que muestra esta página. #}
+
+{% block titulo %}Eliminar {{ entidad }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <div>
+        <p class="sub">{{ entidad_plural }}</p>
+        <h1>Eliminar {{ entidad }}</h1>
+    </div>
+    <a class="btn" href="{% url ruta|add:'_lista' %}">‹ Volver al listado</a>
+</div>
+
+<div class="panel" style="max-width:640px">
+    <p>¿Confirma que desea eliminar el siguiente registro?</p>
+    <p style="margin:16px 0;font-size:1.15rem;font-weight:700;color:var(--acento)">
+        {{ registro }} <span class="sub">(ID {{ registro.pk }})</span>
+    </p>
+    <p class="sub">
+        La eliminación es definitiva y arrastra a los registros relacionados,
+        porque las llaves foráneas del modelo usan on_delete=CASCADE.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="botonera">
+            <button class="btn btn-peligro" type="submit">Sí, eliminar</button>
+            <a class="btn" href="{% url ruta|add:'_detalle' registro.pk %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

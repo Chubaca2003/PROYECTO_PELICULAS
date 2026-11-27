@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{# CreateView y UpdateView comparten esta plantilla. El formulario viene de #}
+{# forms.py: aquí solo se recorren sus campos, ya configurados con widgets. #}
+
+{% block titulo %}{{ accion }} {{ entidad }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <div>
+        <p class="sub">{{ entidad_plural }}</p>
+        <h1>{{ accion }} {{ entidad }}{% if form.instance.pk %} · ID {{ form.instance.pk }}{% endif %}</h1>
+    </div>
+    <a class="btn" href="{% url ruta|add:'_lista' %}">‹ Volver al listado</a>
+</div>
+
+<div class="panel" style="max-width:720px">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <ul class="errores">
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% for campo in form %}
+        <div class="campo-grupo {% if campo.field.widget.input_type == 'checkbox' %}es-check{% endif %}">
+            <label for="{{ campo.id_for_label }}">
+                {{ campo.label }}{% if campo.field.required %} *{% endif %}
+            </label>
+            {{ campo }}
+            {% if campo.help_text %}<small class="ayuda">{{ campo.help_text }}</small>{% endif %}
+            {% if campo.errors %}
+            <ul class="errores">
+                {% for error in campo.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="botonera">
+            <button class="btn btn-primario" type="submit">Guardar</button>
+            <a class="btn" href="{% url ruta|add:'_lista' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

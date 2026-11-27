@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{# ListView: una sola plantilla para las 17 entidades. Las columnas y los #}
+{# valores llegan desde CrudListView.get_context_data. #}
+
+{% block titulo %}{{ entidad_plural }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <div>
+        <h1>{{ entidad_plural }}</h1>
+        <p class="sub">{{ page_obj.paginator.count }} registro(s) en total</p>
+    </div>
+    <a class="btn btn-primario" href="{% url ruta|add:'_crear' %}">+ Nuevo {{ entidad }}</a>
+</div>
+
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                {% for columna in columnas %}<th>{{ columna }}</th>{% endfor %}
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+            <tr>
+                <td>{{ fila.objeto.pk }}</td>
+                {% for valor in fila.valores %}<td>{{ valor }}</td>{% endfor %}
+                <td>
+                    <div class="acciones">
+                        <a class="btn" href="{% url ruta|add:'_detalle' fila.objeto.pk %}">Ver</a>
+                        <a class="btn" href="{% url ruta|add:'_editar' fila.objeto.pk %}">Editar</a>
+                        <a class="btn btn-peligro" href="{% url ruta|add:'_eliminar' fila.objeto.pk %}">Eliminar</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td class="vacio" colspan="{{ columnas|length|add:2 }}">
+                    Todavía no hay registros de {{ entidad_plural|lower }}.
+                    <a href="{% url ruta|add:'_crear' %}">Crear el primero</a>.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?page=1">« Primera</a>
+        <a class="btn" href="?page={{ page_obj.previous_page_number }}">‹ Anterior</a>
+    {% endif %}
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="btn" href="?page={{ page_obj.next_page_number }}">Siguiente ›</a>
+        <a class="btn" href="?page={{ page_obj.paginator.num_pages }}">Última »</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

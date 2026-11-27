@@ -1,40 +1,94 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Películas y Series</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(180deg, #0f0c20 0%, #040714 100%);
-            color: #ffffff;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        h1 {
-            font-size: 3.5rem;
-            font-weight: 900;
-            letter-spacing: 3px;
-            background: linear-gradient(90deg, #00d2ff 0%, #928dab 50%, #0072ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-transform: uppercase;
-            text-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
-            text-align: center;
-        }
-    </style>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>PELICULAS Y SERIES</h1>
+{# Vista pública de bienvenida: la única pantalla que no forma parte del #}
+{# CRUD. Desde aquí se llega a los listados de todas las entidades. #}
 
-</body>
-</html>
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<style>
+    .portada { text-align: center; padding: 40px 0 48px; }
+    .portada h1 {
+        font-size: 3.2rem;
+        font-weight: 900;
+        letter-spacing: 3px;
+        background: linear-gradient(90deg, #00d2ff 0%, #928dab 50%, #0072ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+        text-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+        line-height: 1.15;
+    }
+    .portada p { color: var(--apagado); max-width: 620px; margin: 16px auto 0; }
+    .tarjetas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+    }
+    .tarjeta h2 {
+        font-size: 1.05rem;
+        margin-bottom: 4px;
+        color: var(--acento);
+    }
+    .tarjeta p { color: var(--apagado); font-size: 0.85rem; margin-bottom: 14px; }
+    .tarjeta .enlaces { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tarjeta .enlaces a { font-size: 0.8rem; padding: 5px 12px; }
+</style>
+
+<div class="portada">
+    <h1>Películas y Series</h1>
+    <p>
+        Portal audiovisual con CRUD web completo sobre las 17 entidades del
+        modelo de datos y una API REST equivalente bajo <code>/api/</code>.
+    </p>
+</div>
+
+<div class="tarjetas">
+    <div class="panel tarjeta">
+        <h2>Catálogo audiovisual</h2>
+        <p>Títulos, su desglose en temporadas y episodios, y los catálogos que los describen.</p>
+        <div class="enlaces">
+            <a class="btn" href="{% url 'titulo_lista' %}">Títulos</a>
+            <a class="btn" href="{% url 'temporada_lista' %}">Temporadas</a>
+            <a class="btn" href="{% url 'episodio_lista' %}">Episodios</a>
+            <a class="btn" href="{% url 'genero_lista' %}">Géneros</a>
+            <a class="btn" href="{% url 'idioma_lista' %}">Idiomas</a>
+            <a class="btn" href="{% url 'clasificacion_lista' %}">Clasificaciones</a>
+            <a class="btn" href="{% url 'estado_lista' %}">Estados</a>
+            <a class="btn" href="{% url 'productora_lista' %}">Productoras</a>
+            <a class="btn" href="{% url 'plataforma_lista' %}">Plataformas</a>
+            <a class="btn" href="{% url 'pais_lista' %}">Países</a>
+        </div>
+    </div>
+
+    <div class="panel tarjeta">
+        <h2>Personas y reparto</h2>
+        <p>Actores, directores y guionistas, con el rol que cumplieron en cada título.</p>
+        <div class="enlaces">
+            <a class="btn" href="{% url 'persona_lista' %}">Personas</a>
+            <a class="btn" href="{% url 'rol_lista' %}">Roles de producción</a>
+            <a class="btn" href="{% url 'reparto_lista' %}">Repartos</a>
+        </div>
+    </div>
+
+    <div class="panel tarjeta">
+        <h2>Usuarios y actividad</h2>
+        <p>Usuarios registrados, críticos acreditados, reseñas e historial de visualización.</p>
+        <div class="enlaces">
+            <a class="btn" href="{% url 'usuario_lista' %}">Usuarios</a>
+            <a class="btn" href="{% url 'critico_lista' %}">Críticos</a>
+            <a class="btn" href="{% url 'resena_lista' %}">Reseñas</a>
+            <a class="btn" href="{% url 'visualizacion_lista' %}">Visualizaciones</a>
+        </div>
+    </div>
+
+    <div class="panel tarjeta">
+        <h2>Interfaces del sistema</h2>
+        <p>API REST navegable de Django REST Framework y administrador de Django.</p>
+        <div class="enlaces">
+            <a class="btn" href="/api/">API REST</a>
+            <a class="btn" href="/admin/">Administrador</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

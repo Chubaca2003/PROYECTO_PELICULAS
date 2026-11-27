@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Películas y Series{% endblock %} | Películas y Series</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --fondo: #0f0c20;
+            --fondo-2: #040714;
+            --panel: rgba(255, 255, 255, 0.04);
+            --borde: rgba(255, 255, 255, 0.12);
+            --texto: #e9edf5;
+            --apagado: #94a3b8;
+            --acento: #00d2ff;
+            --peligro: #f87171;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--fondo) 0%, var(--fondo-2) 100%);
+            background-attachment: fixed;
+            color: var(--texto);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* ---------------- Navegación ---------------- */
+        nav {
+            background: rgba(4, 7, 20, 0.85);
+            border-bottom: 1px solid var(--borde);
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            align-items: flex-start;
+        }
+        .marca {
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            text-decoration: none;
+            background: linear-gradient(90deg, #00d2ff 0%, #0072ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding-top: 12px;
+        }
+        .grupo-menu { display: flex; flex-direction: column; gap: 4px; }
+        .grupo-menu > span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--apagado);
+        }
+        .grupo-menu div { display: flex; flex-wrap: wrap; gap: 4px; }
+        .grupo-menu a {
+            color: var(--texto);
+            text-decoration: none;
+            font-size: 0.82rem;
+            padding: 4px 10px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+        }
+        .grupo-menu a:hover { background: var(--panel); border-color: var(--borde); }
+        .grupo-menu a.activo {
+            background: rgba(0, 210, 255, 0.15);
+            border-color: rgba(0, 210, 255, 0.5);
+            color: var(--acento);
+        }
+
+        /* ---------------- Contenido ---------------- */
+        main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+        .encabezado {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: 0.5px; }
+        .sub { color: var(--apagado); font-size: 0.9rem; }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        /* ---------------- Botones ---------------- */
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--borde);
+            background: var(--panel);
+            color: var(--texto);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover { border-color: var(--acento); color: var(--acento); }
+        .btn-primario {
+            background: linear-gradient(90deg, #00d2ff 0%, #0072ff 100%);
+            border-color: transparent;
+            color: #03121c;
+        }
+        .btn-primario:hover { color: #03121c; opacity: 0.9; }
+        .btn-peligro {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: var(--peligro);
+        }
+        .btn-peligro:hover { border-color: var(--peligro); color: var(--peligro); }
+
+        /* ---------------- Tablas ---------------- */
+        .tabla-contenedor { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        thead { background: rgba(255, 255, 255, 0.06); }
+        th, td { padding: 10px 14px; text-align: left; white-space: nowrap; }
+        th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--apagado);
+            border-bottom: 1px solid var(--borde);
+        }
+        tbody tr { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        tbody tr:hover { background: rgba(0, 210, 255, 0.05); }
+        /* La ultima columna queda fija al borde derecho: en las tablas
+           anchas los botones siguen a la vista al desplazarse de lado. */
+        th:last-child, td:last-child {
+            position: sticky;
+            right: 0;
+            background: #0b0919;
+            border-left: 1px solid var(--borde);
+        }
+        thead th:last-child { background: #15132a; }
+        .acciones { display: flex; gap: 6px; }
+        .acciones a { font-size: 0.78rem; padding: 4px 10px; }
+        .vacio { color: var(--apagado); text-align: center; padding: 32px; white-space: normal; }
+
+        /* ---------------- Ficha de detalle ---------------- */
+        dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 1px; }
+        dt, dd { padding: 10px 14px; background: rgba(255, 255, 255, 0.03); }
+        dt { color: var(--apagado); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; }
+        dd { word-break: break-word; }
+
+        /* ---------------- Formularios ---------------- */
+        form .campo-grupo { margin-bottom: 18px; }
+        form label { display: block; margin-bottom: 6px; font-size: 0.8rem; color: var(--apagado); }
+        .campo {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--borde);
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--texto);
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .campo:focus { outline: none; border-color: var(--acento); }
+        .campo option { background: #0f0c20; }
+        .es-check { display: flex; align-items: center; gap: 10px; }
+        .es-check label { margin: 0; order: 2; }
+        .campo-check { width: 18px; height: 18px; accent-color: var(--acento); }
+        .errores { list-style: none; color: var(--peligro); font-size: 0.8rem; margin-top: 6px; }
+        .ayuda { color: var(--apagado); font-size: 0.78rem; }
+        .botonera { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+        /* ---------------- Paginación ---------------- */
+        .paginacion { display: flex; gap: 8px; align-items: center; margin-top: 18px; font-size: 0.85rem; }
+        .paginacion span { color: var(--apagado); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="marca" href="{% url 'inicio' %}">Películas y Series</a>
+
+    <div class="grupo-menu">
+        <span>Catálogo</span>
+        <div>
+            <a href="{% url 'titulo_lista' %}" class="{% if ruta == 'titulo' %}activo{% endif %}">Títulos</a>
+            <a href="{% url 'temporada_lista' %}" class="{% if ruta == 'temporada' %}activo{% endif %}">Temporadas</a>
+            <a href="{% url 'episodio_lista' %}" class="{% if ruta == 'episodio' %}activo{% endif %}">Episodios</a>
+            <a href="{% url 'genero_lista' %}" class="{% if ruta == 'genero' %}activo{% endif %}">Géneros</a>
+            <a href="{% url 'idioma_lista' %}" class="{% if ruta == 'idioma' %}activo{% endif %}">Idiomas</a>
+            <a href="{% url 'clasificacion_lista' %}" class="{% if ruta == 'clasificacion' %}activo{% endif %}">Clasificaciones</a>
+            <a href="{% url 'estado_lista' %}" class="{% if ruta == 'estado' %}activo{% endif %}">Estados</a>
+            <a href="{% url 'productora_lista' %}" class="{% if ruta == 'productora' %}activo{% endif %}">Productoras</a>
+            <a href="{% url 'plataforma_lista' %}" class="{% if ruta == 'plataforma' %}activo{% endif %}">Plataformas</a>
+            <a href="{% url 'pais_lista' %}" class="{% if ruta == 'pais' %}activo{% endif %}">Países</a>
+        </div>
+    </div>
+
+    <div class="grupo-menu">
+        <span>Personas</span>
+        <div>
+            <a href="{% url 'persona_lista' %}" class="{% if ruta == 'persona' %}activo{% endif %}">Personas</a>
+            <a href="{% url 'rol_lista' %}" class="{% if ruta == 'rol' %}activo{% endif %}">Roles</a>
+            <a href="{% url 'reparto_lista' %}" class="{% if ruta == 'reparto' %}activo{% endif %}">Repartos</a>
+        </div>
+    </div>
+
+    <div class="grupo-menu">
+        <span>Usuarios</span>
+        <div>
+            <a href="{% url 'usuario_lista' %}" class="{% if ruta == 'usuario' %}activo{% endif %}">Usuarios</a>
+            <a href="{% url 'critico_lista' %}" class="{% if ruta == 'critico' %}activo{% endif %}">Críticos</a>
+            <a href="{% url 'resena_lista' %}" class="{% if ruta == 'resena' %}activo{% endif %}">Reseñas</a>
+            <a href="{% url 'visualizacion_lista' %}" class="{% if ruta == 'visualizacion' %}activo{% endif %}">Visualizaciones</a>
+        </div>
+    </div>
+
+    <div class="grupo-menu">
+        <span>Sistema</span>
+        <div>
+            <a href="/api/">API REST</a>
+            <a href="/admin/">Administrador</a>
+        </div>
+    </div>
+</nav>
+
+<main>
+    {% block contenido %}{% endblock %}
+</main>
+
+</body>
+</html>
