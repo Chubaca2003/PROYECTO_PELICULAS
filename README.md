@@ -47,11 +47,10 @@ interfaces sobre las mismas 17 clases del modelo de datos:
     escritas en el código: cambiar de equipo o de base de datos solo requiere
     editar el `.env`, sin tocar el proyecto.
 
-    **Sobre el versionado.** En un proyecto real este archivo no se sube al
-    repositorio, justamente porque lleva secretos. Aquí se incluye porque la
-    entrega de la evaluación lo pide de forma explícita; por eso la regla
-    `.env` de `.gitignore` está comentada. Las credenciales que trae
-    corresponden a un usuario de MySQL que solo existe en `localhost`.
+    **No se versiona:** está excluido en `.gitignore`, porque lleva secretos.
+    Se entrega por separado, fuera del repositorio, como indica la pauta de la
+    evaluación. Lo que sí se versiona es `.env.example`, la plantilla con los
+    nombres de las variables y sin valores reales.
 
     Para generar una `SECRET_KEY` nueva:
 
