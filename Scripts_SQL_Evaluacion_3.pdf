@@ -1,0 +1,101 @@
+-- =====================================================================
+-- Evaluación N.º 3 - Programación Backend - INACAP 2026
+-- Proyecto 29: API de Películas y Series
+-- Estudiante: Esteban (Chubaca2003)
+-- Repositorio: https://github.com/Chubaca2003/PROYECTO_PELICULAS
+--
+-- SCRIPTS SQL DE LA ENTREGA
+--
+-- IMPORTANTE: este archivo es un script SQL. Su extensión se cambió a
+-- .pdf únicamente para poder subirlo a la plataforma, según lo indicado
+-- en las instrucciones. Para ejecutarlo, renombrarlo a .sql:
+--
+--     mysql -u root -p < Scripts_SQL_Evaluacion_3.sql
+--
+-- Contenido, en el orden en que debe ejecutarse:
+--     1. Creación de la base de datos
+--     2. Creación del usuario de la aplicación
+--     3. Asignación de permisos a ese usuario sobre esa base de datos
+--
+-- Los tres scripts están también por separado en la carpeta sql/ del
+-- repositorio.
+-- =====================================================================
+
+
+-- #####################################################################
+-- 1 de 3: CREACIÓN DE LA BASE DE DATOS
+-- #####################################################################
+
+-- =====================================================================
+-- Evaluación N.º 2 - Backend
+-- Proyecto 29: API de Películas y Series
+-- Script 1 de 3: Creación de la base de datos
+--
+-- Ejecutar como usuario administrador (root):
+--     mysql -u root -p < sql/01_crear_base_datos.sql
+-- =====================================================================
+
+-- utf8mb4 permite almacenar tildes, ñ y cualquier carácter Unicode.
+-- La collation *_unicode_ci hace que las comparaciones y ordenamientos
+-- ignoren mayúsculas y acentos.
+CREATE DATABASE IF NOT EXISTS proyecto_peliculas
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+-- Verificación
+SHOW DATABASES LIKE 'proyecto_peliculas';
+
+
+-- #####################################################################
+-- 2 de 3: CREACIÓN DEL USUARIO
+-- #####################################################################
+
+-- =====================================================================
+-- Evaluación N.º 2 - Backend
+-- Proyecto 29: API de Películas y Series
+-- Script 2 de 3: Creación del usuario de la aplicación
+--
+-- Ejecutar como usuario administrador (root):
+--     mysql -u root -p < sql/02_crear_usuario.sql
+--
+-- IMPORTANTE: la contraseña debe coincidir con la variable DB_PASSWORD
+-- del archivo .env del proyecto.
+-- =====================================================================
+
+-- Se crea un usuario propio para la aplicación en lugar de usar root,
+-- de modo que Django se conecte con los permisos mínimos necesarios.
+CREATE USER IF NOT EXISTS 'peliculas_user'@'localhost'
+    IDENTIFIED BY 'Peliculas2026.IEI';
+
+-- Verificación
+SELECT User, Host FROM mysql.user WHERE User = 'peliculas_user';
+
+
+-- #####################################################################
+-- 3 de 3: ASIGNACIÓN DE PERMISOS
+-- #####################################################################
+
+-- =====================================================================
+-- Evaluación N.º 2 - Backend
+-- Proyecto 29: API de Películas y Series
+-- Script 3 de 3: Asignación de permisos
+--
+-- Ejecutar como usuario administrador (root):
+--     mysql -u root -p < sql/03_asignar_permisos.sql
+-- =====================================================================
+
+-- Permisos sobre la base de datos de la aplicación.
+-- Django necesita DDL (CREATE/ALTER/DROP/INDEX/REFERENCES) para poder
+-- aplicar las migraciones, además del DML habitual.
+GRANT SELECT, INSERT, UPDATE, DELETE,
+      CREATE, ALTER, DROP, INDEX, REFERENCES
+    ON proyecto_peliculas.* TO 'peliculas_user'@'localhost';
+
+-- Base de datos temporal que Django crea al ejecutar `manage.py test`.
+GRANT ALL PRIVILEGES ON `test_proyecto_peliculas`.* TO 'peliculas_user'@'localhost';
+
+-- Aplicar los cambios de inmediato.
+FLUSH PRIVILEGES;
+
+-- Verificación
+SHOW GRANTS FOR 'peliculas_user'@'localhost';

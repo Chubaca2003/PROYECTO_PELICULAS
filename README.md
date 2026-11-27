@@ -218,6 +218,16 @@ backend_1/
 └── requirements.txt        # Dependencias
 ```
 
+## Scripts SQL de la entrega
+
+Los tres scripts están por separado en `sql/`, en el orden en que se ejecutan,
+y reunidos en un solo archivo:
+[`Scripts_SQL_Evaluacion_3.pdf`](Scripts_SQL_Evaluacion_3.pdf).
+
+Ese archivo es un script SQL: su extensión se cambió a `.pdf` únicamente para
+poder subirlo a la plataforma de entrega, según lo indicado en las
+instrucciones. Para ejecutarlo hay que renombrarlo a `.sql`.
+
 ## Evidencias
 
 El archivo [`Evidencias_Evaluacion_3.pdf`](Evidencias_Evaluacion_3.pdf) reúne las
